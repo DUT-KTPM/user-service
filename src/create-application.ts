@@ -19,11 +19,18 @@ export function configureApplication(app: INestApplication): void {
   );
   app.useGlobalFilters(new GlobalExceptionFilter());
   const settings = new DocumentBuilder()
-    .setTitle(SERVICE_NAME + ' initialization')
-    .setDescription(
-      'Health scaffold only. Official business contracts: docs/reference/docs/api-doc/.',
+    .setTitle(SERVICE_NAME)
+    .setDescription('CSMS User API. Routes reflect the active service mode.')
+    .setVersion('1.2.0')
+    .addBearerAuth()
+    .addApiKey(
+      { type: 'apiKey', name: 'X-Service-Name', in: 'header' },
+      'serviceName',
     )
-    .setVersion('0.1.0')
+    .addApiKey(
+      { type: 'apiKey', name: 'X-Service-Token', in: 'header' },
+      'serviceToken',
+    )
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, settings));
 }

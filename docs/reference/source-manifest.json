@@ -5,7 +5,7 @@
   "sourceState": "uncommitted Project Initialization working-tree snapshot; not published",
   "capturedOn": "2026-11-28",
   "contractVersions": {
-    "user": "1.0.0",
+    "user": "1.2.0",
     "menu": "1.0.0",
     "table": "1.0.0",
     "order": "1.0.0",
@@ -18,16 +18,16 @@
     "docs/api-doc/api_conventions.md": "bc5b4bb7e5a265c7eb6fa63cd591f028bf3d1d36ba8c2d86da9e0d49f458e625",
     "docs/api-doc/billing_api.md": "b4dfd7c3064280404b8cad4eba268fdf07a4f62fef4e8b81b166b8cba515424f",
     "docs/api-doc/health_api.md": "e7befe706e0f840459a8adc519f99ebe9bb34ec687e4f6dac265d035c509122f",
-    "docs/api-doc/integration_flows.md": "642673acd9bd96022a303e090c00420aab1f78e0c8f8aabb3b3ee72b5199ff28",
+    "docs/api-doc/integration_flows.md": "8cdf8f05983b2fdbc37f9d5f0a5d3520fe31fbe8601c3e103111ecef6f22b734",
     "docs/api-doc/menu_api.md": "3044e9d8ff1aad681f2918152677bf521462671ab336118740aa1f5f6978e07d",
     "docs/api-doc/openapi/billing.openapi.yaml": "aaceaff243d09a43bf65b35f0e6696d5952264657ed127b572a2dc11761c7a95",
     "docs/api-doc/openapi/menu.openapi.yaml": "108c6f355ccd0d60fadbeeb9f5effdf77752909171e2f4c59a008973a206705c",
     "docs/api-doc/openapi/order.openapi.yaml": "b2f54af4868efe646525948f5bc465575b3be59d5efeeabf54ac39e213b0841f",
     "docs/api-doc/openapi/table.openapi.yaml": "50e8a9bce89fa945ada172ecf533cb9aba3200138c181843b69ed2b8399c7acd",
-    "docs/api-doc/openapi/user.openapi.yaml": "f94a4694152d5d0505ccde167c6deccb9112e79620a77f1a29bbd460a500be3c",
+    "docs/api-doc/openapi/user.openapi.yaml": "026e4a55b25f924a0338cc0378d009f2776854864d289a04d0b1e3eb9c5dfc8b",
     "docs/api-doc/order_api.md": "2bbdd9527a18984202ec957106c3e82be5e5679fafbac0a6188e250ffd174a81",
     "docs/api-doc/table_api.md": "affc715d06d471b48c5c6c2bc2bdebf2f7857baf941ce0abfc1263a12755ca68",
-    "docs/api-doc/user_api.md": "bcca146bda541d303a14ad8d5aabadce65aa2a458fa9cb6b21a67ade220c9604",
+    "docs/api-doc/user_api.md": "1d11708f573c674a66bbf7de273df6a67e387155d54d2933c1cf7636e56f9a9d",
     "docs/architecture_review.md": "75118a0c19e40960a3126b3b93a04b0298ae161b5e1ba070d33adbe8af6b97b8",
     "docs/clean-architecture/clean_architecture_design.md": "ea05f61fc90674ab6b036377c6f9a0e16feb3864312626b2cac088f9fb13088f",
     "docs/clean-architecture/project_structure.md": "9b0b5d35f2b78e196bcbdc48b3475a852628a172555a7298419c9e660aac6504",
@@ -57,5 +57,31 @@
     "docs/use_cases/use_case_diagrams.md": "f4d12579e0976187fb6871abd4eb738c37b07817f95e27e92b60d368d7505ece",
     "docs/use_cases/use_case_list.md": "7f8380ccb1adb0589790e4df95f6dcaf9735dd1627ffb45b522917391fcc3cf9",
     "docs/use_cases/use_case_specifications.md": "4eb76ed8fb5cd7b6f3cf3c6a8b6e23cef6f0a359b421faada8dd3bcfa4836221"
-  }
+  },
+  "contractUpdates": [
+    {
+      "service": "user",
+      "version": "1.1.0",
+      "baseCommit": "7eea0c64d67b182a1a3e05478cbd915be4ef0a02",
+      "capturedOn": "2026-11-29",
+      "sourceState": "Uncommitted User listing contract changes",
+      "files": [
+        "docs/api-doc/user_api.md",
+        "docs/api-doc/openapi/user.openapi.yaml",
+        "docs/api-doc/integration_flows.md"
+      ]
+    },
+    {
+      "service": "user",
+      "version": "1.2.0",
+      "baseCommit": "7eea0c64d67b182a1a3e05478cbd915be4ef0a02",
+      "capturedOn": "2026-12-01",
+      "sourceState": "Uncommitted User profile contract changes",
+      "files": [
+        "docs/api-doc/user_api.md",
+        "docs/api-doc/openapi/user.openapi.yaml",
+        "docs/api-doc/integration_flows.md"
+      ]
+    }
+  ]
 }

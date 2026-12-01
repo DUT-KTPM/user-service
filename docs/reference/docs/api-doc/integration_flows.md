@@ -103,6 +103,14 @@ Nếu total/version sai trước insert, compensation abort chỉ khi xác đị
 
 Billing truy vấn invoices theo khoảng ngày Việt Nam, tính SUM/COUNT chính xác, kiểm tra giới hạn trước chuyển sang JavaScript number. Thành công trả JSON integer; vượt giới hạn trả 500 REVENUE_OVERFLOW, không trả chuỗi/làm tròn. Invoice đã ghi nhận tiền vẫn tính doanh thu dù Order/Table cần đối soát.
 
-## 6. Kiểm thử khi triển khai
+## 6. Tìm kiếm và lọc tài khoản nhân viên theo UC-U03
+
+Frontend gửi `GET /api/users` qua Gateway cùng Bearer JWT của Manager, với các tham số tùy chọn `q`, `role`, `status`, `page`, `limit`. User Service xác thực actor và kiểm tra vai trò hiện tại. Nó dựng bộ điều kiện từ các bộ lọc được gửi, rồi dùng cùng điều kiện và snapshot PostgreSQL để đọc trang dữ liệu và tính `meta.total`. Frontend giữ nguyên bộ lọc khi chuyển trang và đưa `page` về 1 khi bộ lọc mới được áp dụng. Hợp đồng cho phép bỏ toàn bộ bộ lọc.
+
+## 7. Xem hồ sơ tài khoản cá nhân
+
+Khi mở **Tài khoản của tôi**, frontend gọi `GET /api/users/me` qua Gateway với Bearer JWT. User Service lấy ID từ token, kiểm tra tài khoản đang hoạt động rồi trả về hồ sơ của chính tài khoản đó. Luồng áp dụng cho Manager và Staff.
+
+## 8. Kiểm thử khi triển khai
 
 Tạo đơn cùng ID; hai đơn OPEN cùng bàn; CAS conflict; giá thay đổi; empty checkout; invoice unique theo orderId/checkoutId; retry không thu lần hai; release đúng owner; lỗi sau invoice commit trả thông tin đối soát; logout/password/pagination và phân quyền; revenue overflow. Không đặt tiêu chí tự động phục hồi sau crash hoặc chống mọi delayed request. Các sơ đồ chưa phải hệ thống đã chạy.

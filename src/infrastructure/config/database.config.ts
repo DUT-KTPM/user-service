@@ -14,6 +14,7 @@ export function createDatabaseOptions(
     type: 'postgres',
     url: parsed.toString(),
     ssl: { rejectUnauthorized: true },
+    connectTimeoutMS: 5000,
     synchronize: false,
     migrationsRun: false,
     entities: [],

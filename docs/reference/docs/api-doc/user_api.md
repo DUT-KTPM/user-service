@@ -1,11 +1,12 @@
 # CSMS — User API Contract
 
-Đọc [quy ước chung](api_conventions.md), [luồng tích hợp](integration_flows.md) và [OpenAPI chính thức](openapi/user.openapi.yaml). REST đồng bộ; hợp đồng MVP cho đồ án 7 ngày, chưa triển khai backend.
+Đọc [quy ước chung](api_conventions.md), [luồng tích hợp](integration_flows.md) và [OpenAPI chính thức](openapi/user.openapi.yaml). Hợp đồng API REST đồng bộ cho User Service.
 
 | Method | Endpoint | Quyền | HTTP thành công |
 |---|---|---|---|
 | POST | `/api/auth/login` | PUBLIC | 200 |
 | POST | `/api/auth/logout` | MANAGER, STAFF | 204 |
+| GET | `/api/users/me` | MANAGER, STAFF | 200 |
 | GET | `/api/users` | MANAGER | 200 |
 | POST | `/api/users` | MANAGER | 201 |
 | PATCH | `/api/users/{id}` | MANAGER | 200 |
@@ -120,9 +121,23 @@ additionalProperties: false
 
 - **503**: DEPENDENCY_UNAVAILABLE
 
+## GET `/api/users/me`
+
+**Quyền:** MANAGER, STAFF có tài khoản đang hoạt động. Từ phiên bản User API `1.2.0`, mỗi người dùng có thể đọc hồ sơ của chính mình. User Service lấy ID từ JWT đã xác thực và kiểm tra trạng thái hiện tại.
+
+- **200** trả `{ data: User }` theo schema bên dưới, cùng header `Cache-Control: no-store`.
+- **401** trả `UNAUTHORIZED` khi token thiếu hoặc không hợp lệ, hoặc tài khoản không còn tồn tại.
+- **403** trả `ACCOUNT_LOCKED` khi tài khoản bị khóa.
+- **500** trả `INTERNAL_SERVER_ERROR`.
+- **503** trả `DEPENDENCY_UNAVAILABLE`.
+
 ## GET `/api/users`
 
-**Quyền:** MANAGER. Danh sách tài khoản, không chứa passwordHash.
+**Quyền:** MANAGER. Danh sách tài khoản có tìm kiếm và lọc, không chứa passwordHash.
+
+Từ User API `1.1.0`, các tham số tùy chọn `q`, `role` và `status` mở rộng UC-U03. `q` tìm chuỗi con trong **username hoặc fullName**, bỏ khoảng trắng ở hai đầu và so khớp hoa/thường theo collation của PostgreSQL. Dấu tiếng Việt được giữ nguyên. `%` và `_` tìm theo nghĩa đen. Bộ lọc `role` và `status` so khớp chính xác, kết hợp bằng AND với điều kiện tìm kiếm.
+
+Kết quả sắp theo `createdAt` giảm dần rồi `id` giảm dần. `meta.total` đếm toàn bộ tài khoản khớp trước khi phân trang. Trang vượt kết quả trả `data: []` và giữ `meta.total` của bộ lọc. Client có thể bỏ cả ba tham số để xem toàn bộ danh sách như trước.
 
 **Parameters**
 
@@ -143,7 +158,31 @@ additionalProperties: false
     minimum: 1
     maximum: 100
     default: 20
+- name: q
+  in: query
+  required: false
+  description: Từ khóa chuỗi con, tối đa 100 ký tự. Từ chối giá trị trống, toàn khoảng trắng hoặc chứa ký tự NUL.
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 100
+    pattern: '\S'
+  example: Linh
+- name: role
+  in: query
+  required: false
+  schema:
+    type: string
+    enum: [MANAGER, STAFF]
+- name: status
+  in: query
+  required: false
+  schema:
+    type: string
+    enum: [ACTIVE, LOCKED]
 ```
+
+Ví dụ `GET /api/users?q=Linh&role=STAFF&status=LOCKED&page=1&limit=20`.
 
 **Responses**
 

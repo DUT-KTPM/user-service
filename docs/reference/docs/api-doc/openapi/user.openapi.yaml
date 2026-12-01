@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CSMS User Service API
-  version: 1.0.0
+  version: 1.2.0
 servers:
   - url: http://localhost:8080
     description: Public gateway only
@@ -162,10 +162,67 @@ paths:
       x-roles:
         - MANAGER
         - STAFF
+  /api/users/me:
+    get:
+      operationId: get_api_users_me
+      summary: Xem hồ sơ tài khoản đang đăng nhập.
+      description: Hệ thống xác định tài khoản từ JWT và kiểm tra trạng thái hiện tại.
+      security:
+        - bearerAuth: []
+      x-roles:
+        - MANAGER
+        - STAFF
+      responses:
+        "200":
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/User"
+                required:
+                  - data
+                additionalProperties: false
+        "401":
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: ACCOUNT_LOCKED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: INTERNAL_SERVER_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: DEPENDENCY_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /api/users:
     get:
       operationId: get_api_users
-      summary: Danh sách tài khoản, không chứa passwordHash.
+      summary: Danh sách tài khoản có tìm kiếm và lọc.
+      description: >-
+        q tìm chuỗi con trong username hoặc fullName, không phân biệt hoa/thường
+        theo collation của PostgreSQL và không bỏ dấu. Các bộ lọc role, status
+        và nhóm điều kiện q kết hợp bằng AND. Sắp theo createdAt rồi id giảm dần.
+        meta.total đếm toàn bộ tài khoản khớp trước khi phân trang.
       security:
         - bearerAuth: []
       responses:
@@ -253,6 +310,31 @@ paths:
             minimum: 1
             maximum: 100
             default: 20
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Chuỗi con trong tên đăng nhập hoặc họ tên. Bỏ khoảng trắng hai đầu.
+            Ký tự % và _ được tìm theo nghĩa đen. Giá trị trống, toàn khoảng trắng
+            hoặc chứa ký tự NUL bị từ chối.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+            pattern: '\S'
+          example: Linh
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [MANAGER, STAFF]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVE, LOCKED]
     post:
       operationId: post_api_users
       summary: Tạo tài khoản ACTIVE; hash mật khẩu bằng bcrypt.

@@ -6,4 +6,8 @@ This directory preserves canonical layout: AGENTS.md, README.md and docs/. All s
 
 Source base commit: `bdc67fae92d50cc7c50f3acb8be56df16f2c3fbb`. Includes the **uncommitted** Project Initialization changes from 28/11/2026; do not claim those changes are present in that published commit. [source-manifest.json](source-manifest.json) records SHA-256 of every copied file plus contract versions; compare with the canonical working tree to verify exact provenance.
 
+On 29/11/2026, the three User listing contract files listed under contractUpdates were refreshed from the uncommitted canonical working tree based on infrastructure commit 7eea0c64d67b182a1a3e05478cbd915be4ef0a02. The User API snapshot now records version 1.1.0. The original base commit above still identifies the other snapshot files.
+
+On 01/12/2026, the same three files were refreshed from the uncommitted canonical working tree to track User API 1.2.0 and the personal profile endpoint.
+
 To refresh: update/review canonical infrastructure documents and provider/consumer contracts first, then copy the canonical AGENTS.md, README.md and docs/ preserving relative paths into each affected repository. Rebuild the per-file SHA-256 manifest, record the actual source commit and whether the working tree is dirty, and review all affected copies. Do not edit copied contract files independently. When canonical changes are committed later, refresh the source revision explicitly.

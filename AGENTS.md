@@ -2,7 +2,7 @@
 
 ## Current scope and authoritative sources
 
-Project Initialization only: technical NestJS scaffold with GET /health, validation/error handling, configuration and tests. Do not implement business logic, Domain Entities/States, repository implementations, schema or actual migrations until separately requested. Do not configure shared Nginx/Compose or initialize frontend. No automatic commit or push; user review is required.
+Current scope: User Service implementation authorized by the user. Own the User business APIs, authentication, current account checks, Domain, persistence, migration, and service tests. Keep standalone GET /health and Swagger available when DATABASE_ENABLED=false. Do not configure shared Nginx/Compose or initialize frontend. No automatic commit or push; user review is required.
 
 Canonical design is GitHub DUT-KTPM/infrastructure, locally ../infrastructure/AGENTS.md and ../infrastructure/docs/. Read it when accessible. A full readable reference snapshot exists in docs/reference/ (including its AGENTS.md and all design docs), with source base commit and SHA-256 manifest in docs/reference/source-manifest.json. Read docs/reference/SOURCE.md first. Snapshots are references, not independently editable contracts or permission to implement illustrative design code. Later user instructions take precedence. Refresh canonical docs and all affected provider/consumer copies together when approved contracts change.
 
@@ -16,7 +16,7 @@ User, Role MANAGER/STAFF, AccountStatus ACTIVE/LOCKED; IUserRepository. Username
 
 ## Database ownership
 
-Only this service's independent Neon Project and its default database neondb. Planned tables: users. Identical neondb names across projects do not mean shared ownership. DATABASE_URL is runtime; DIRECT_DATABASE_URL is the direct endpoint on the SAME owned project/database for future migrations. Use TLS with certificate verification, synchronize:false, migrationsRun:false. Never access another service's database or create cross-service FK/ORM joins. No real ORM entity/schema/migration in this phase. Local PostgreSQL is an explicit future offline fallback only, with separate databases and roles.
+Only this service's independent Neon Project and its default database neondb. Business table: users. Identical neondb names across projects do not mean shared ownership. DATABASE_URL is runtime; DIRECT_DATABASE_URL is the direct endpoint on the SAME owned project/database for future migrations. Use TLS with certificate verification, synchronize:false, migrationsRun:false. Never access another service's database or create cross-service FK/ORM joins. Run the reviewed User migration explicitly with DIRECT_DATABASE_URL. Local PostgreSQL is an explicit future offline fallback only, with separate databases and roles.
 
 ## API contracts and dependencies
 
@@ -24,9 +24,9 @@ Public: POST /api/auth/login (PUBLIC); POST /api/auth/logout (both roles, 204); 
 
 No outbound business-service dependency. Supplies identity and current authorization state to the other four services. Internal caller authentication is distinct from public JWT authentication.
 
-These are planned APIs only; initialization implements GET /health on 3001 and Swagger /docs, /docs-json. Health returns {data:{status:'ok',service:'user-service'}} and checks process liveness only. Runtime Swagger must not claim business endpoints are implemented. Future success envelopes {data}, paged lists {data,meta}; errors {error:{code,message,details}}; 204 has no body. PATCH User/Product/Table information rejects empty {} and unknown properties (minProperties:1, additionalProperties:false); optional fields alone do not enforce nonempty PATCH. Do not implement business DTOs now.
+These APIs run in business mode. The technical mode provides GET /health on 3001 and Swagger /docs, /docs-json. Health returns {data:{status:'ok',service:'user-service'}} and checks process liveness only. Runtime Swagger must not claim business endpoints are implemented. Success envelopes {data}, paged lists {data,meta}; errors {error:{code,message,details}}; 204 has no body. PATCH User/Product/Table information rejects empty {} and unknown properties (minProperties:1, additionalProperties:false); optional fields alone do not enforce nonempty PATCH.
 
-Protected APIs must enforce exact role/current ACTIVE status (fail closed), JWT RS256 30-minute validity/issuer/audience/sub and internal X-Service-Name + X-Service-Token caller allowlists. Do not implement authentication during initialization or expose internal routes via Gateway. Pagination defaults page=1/limit=20/max=100.
+Protected APIs must enforce exact role/current ACTIVE status (fail closed), JWT RS256 30-minute validity/issuer/audience/sub and internal X-Service-Name + X-Service-Token caller allowlists. Keep internal routes off the public Gateway. Pagination defaults page=1/limit=20/max=100.
 
 ## Clean Architecture and Dependency Rule
 
@@ -46,7 +46,7 @@ No Domain BaseEntity. Optional BaseOrmEntity/AuditableOrmEntity are Infrastructu
 
 Use Node.js 24.21.0 LTS, npm 11.19.0, pinned NestJS 11.2.12 and matching package-lock.json. Keep each repository independently installable/buildable; no root npm workspace/shared source. Files kebab-case, types/classes PascalCase, methods camelCase, enum values UPPER_SNAKE_CASE. Use .dto.ts for HTTP DTOs, Input/Output for Application types, .orm-entity.ts for mappings, .use-case.ts for use cases. DTOs never expose ORM objects/password hashes/secrets. DI tokens/factories belong at Composition Root.
 
-Run npm install (npm ci when using the reviewed lock), npm run build, npm run lint, npm run format:check and npm test. npm test runs Jest projects test/unit, test/integration, test/e2e; selectors are test:unit/test:integration/test:e2e. Current integration tests exercise a test-only HTTP controller and global pipeline; current E2E proves DB-free health/Swagger. Test-only routes must never enter AppModule. Future Domain tests use pure TypeScript, Application tests fake ports, DB integration uses a separately authorized isolated owned DB. Do not claim business/concurrency/Neon tests have passed at initialization.
+Run npm install (npm ci when using the reviewed lock), npm run build, npm run lint, npm run format:check and npm test. npm test runs Jest projects test/unit, test/integration, test/e2e; selectors are test:unit/test:integration/test:e2e. Tests cover Domain, adapters, technical and business HTTP routes, and an opt-in suite on isolated loopback PostgreSQL with TLS. Test-only routes must never enter AppModule. Report runtime or Neon checks only when actually executed.
 
 ## Prohibitions and accepted MVP limits
 
